@@ -1,0 +1,1749 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Add Q Form</title>
+
+  <!-- Fonts & Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+
+  <!-- MathJax -->
+  <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <link rel="stylesheet" href="./css/add.css">
+
+  <style>
+
+  </style>
+</head>
+
+<body>
+  <div class="container">
+
+    <!-- ===== FIRST FORM: Flow selector ===== -->
+    <div id="formFlow" class="card">
+      <h2><i class="fa-solid fa-circle-question"></i> Add Question</h2>
+      <div class="progress-steps" id="path"></div>
+
+      <label id="selectLabel"><span class="select-arrow">➜</span> Select Board</label>
+      <select id="mainSelect"></select>
+      <div class="error-text" id="selectError"></div>
+
+      <!-- NEW: Editable path fields will accumulate here -->
+
+
+      <!-- NEW THREE-IN-ROW: TYPE + MARKS + DIFFICULTY -->
+      <!-- ROW 1 : Question Type + Marks -->
+      <div class="two-row locked" id="qRowTop" style="margin-top:12px;">
+        <div>
+          <label><i class="fa-solid fa-pencil"></i> Question Type</label>
+          <select id="flowQType">
+            <option value="">Select Type</option>
+            <option>MCQ</option>
+            <option>True/False</option>
+            <option>Subjective</option>
+            <option>Fill in the Blanks</option>
+            <option>Matching</option>
+            <option>Assertion/Reason</option>
+            <option>Diagram/Labeling</option>
+            <option>Short Answer</option>
+          </select>
+
+
+
+
+        </div>
+
+        <div>
+          <label>Marks</label>
+          <input type="number" id="qMark" placeholder="Marks (optional)">
+        </div>
+      </div>
+
+      <!-- ROW 2 : Status + Difficulty -->
+      <div class="two-row locked" id="qRowBottom" style="margin-top:12px;">
+
+        <div>
+          <label>Status</label>
+          <select id="qStatus">
+            <option value="">Select Status</option>
+            <option>Approved</option>
+            <option>Unapproved</option>
+          </select>
+        </div>
+
+        <div>
+          <label>Difficulty</label>
+          <select id="difficulty">
+            <option>L1</option>
+            <option>L2</option>
+            <option>L3</option>
+          </select>
+        </div>
+
+      </div>
+
+
+
+      <!-- Marks + Status (original: qDetailsWrapper kept for compatibility) -->
+      <div id="qDetailsWrapper" class="row locked" style="margin-top:12px; display:none;">
+        <div>
+          <label>Marks</label>
+          <input type="number" id="qMarkOld" placeholder="Marks (optional)">
+        </div>
+        <div>
+          <label>Status</label>
+          <select id="qStatusOld">
+            <option value="">Select Status</option>
+            <option>Approved</option>
+            <option>Unapproved</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- NEW STATUS ICON BAR -->
+      <label style="margin-top:12px; font-size:13px; font-weight:600;"></label>
+      <div id="statusBar" class="status-bar locked">
+   
+      </div>
+
+      <!-- NEW CREATED BY + SEARCH KEY -->
+      <div class="two-row locked" style="margin-top:12px;">
+        <div>
+          <label>Created By</label>
+          <input type="text" id="createdBy" placeholder="Creator name">
+        </div>
+        <div>
+          <label>Search Key</label>
+          <input type="text" id="searchKey" placeholder="Search keyword">
+        </div>
+      </div>
+
+      <!-- Fetch GPT -->
+      <div id="fetchWrapper" class="fetch-block locked" style="margin-top:12px;">
+        <div class="fetch-label">
+          <input type="checkbox" id="fetchGPT">
+          <span><i class="fa-solid fa-robot"></i> Fetch Question From ChatGPT</span>
+        </div>
+        <div id="fetchOptions" class="fetch-options" style="display:none;">
+
+          <!-- row 1 → two dropdowns -->
+          <div class="row-2">
+            <select id="compliance">
+              <option value="">Select Compliance</option>
+              <option>Compliance 1</option>
+              <option>Compliance 2</option>
+            </select>
+
+            <select id="provider">
+              <option value="">Select Provider</option>
+              <option>Provider 1</option>
+              <option>Provider 2</option>
+            </select>
+          </div>
+
+          <!-- row 2 → fetch button -->
+          <button class="fetch-btn" id="findGPT">
+            Fetch Question From AI
+          </button>
+
+        </div>
+
+      </div>
+
+      <!-- Paragraph Type Question (NEW ADVANCED SECTION) -->
+      <div style="margin-top:12px;">
+        <label class="fetch-label">
+          <input type="checkbox" id="paragraphToggle">
+          <span><i class="fa-solid fa-align-left"></i> Paragraph Type Question</span>
+        </label>
+
+        <div id="paragraphContainer" class="paragraph-area-wrapper" style="display:none;">
+          <div class="paragraph-layout">
+
+            <!-- LEFT: main big paragraph section -->
+            <div class="paragraph-main">
+              <div class="paragraph-main-header">
+                <div>
+                  <div class="paragraph-main-title">Paragraph section</div>
+                  <input id="paragraphTitleInput" class="paragraph-title-input" placeholder="Paragraph title"
+                    disabled />
+
+                </div>
+                <div style="display:flex;gap:6px;">
+                  <button id="paraPreviewBtn" class="btn small inline primary">Preview</button>
+                  <button id="paraEditBtn" class="btn small inline">Edit</button>
+                  <button id="paraBackBtn" class="btn small inline ghost" style="display:none">
+                    <i class="fa-solid fa-arrow-left"></i> Back
+                  </button>
+
+                </div>
+              </div>
+
+              <!-- Preview box (always visible) -->
+              <div id="paragraphPreview" class="paragraph-preview-box">
+                <span style="font-size:18px;color:#111;opacity:0.8;">Paragraph will appear here</span>
+              </div>
+
+              <!-- Hidden editor area (shown only in edit mode) -->
+              <div id="paragraphEditArea" class="paragraph-edit-toolbar" style="display:none;">
+                <div id="paraToolbarTop" class="toolbar-top toolbar-row"></div>
+                <div id="paraToolbarBottom" class="toolbar-bottom toolbar-row"></div>
+                <div id="paragraphEditor" class="editor" contenteditable="true" data-editor="paragraph"
+                  style="min-height:140px;"></div>
+              </div>
+            </div>
+
+            <!-- RIGHT: sidebar with search + list -->
+            <div id="paragraphSidebar" class="paragraph-sidebar">
+              <div>
+                <label>Search existing paragraph</label>
+                <div class="search-input-wrapper">
+                  <input id="paragraphSearch" placeholder="Search existing paragraph" />
+                  <i class="fa-solid fa-magnifying-glass"></i>
+                </div>
+              </div>
+
+              <div id="paragraphList" class="paragraph-list"></div>
+
+              <div class="paragraph-sidebar-footer">
+                <button id="addNewParagraphBtn" class="btn primary small" style="flex:1;">
+                  <i class="fa-solid fa-plus"></i>&nbsp; Add New Paragraph
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- <button id="addBtn" class="add-btn locked"><i class="fa-solid fa-plus"></i> Add Question</button> -->
+    </div>
+
+    <!-- ===== SECOND FORM: Rich editor (hidden initially) ===== -->
+    <div id="formEditor" class="card" style="display:none;">
+      <!-- hidden values -->
+      <input type="hidden" id="marks" value="1">
+      <input type="hidden" id="status" value="Unapproved">
+      <input type="hidden" id="qType" value="">
+      <input type="hidden" id="breadcrumb" value="">
+
+      <div style="margin-top:10px">
+        <label>Question *</label>
+
+        <!-- UPDATED TOOLBARS — keep the same IDs so we don't break your other code -->
+        <div class="question-toolbar-row">
+          <div id="questionToolbarTop" class="toolbar-top toolbar-row"></div>
+          <div id="questionToolbarBottom" class="toolbar-bottom toolbar-row"></div>
+        </div>
+
+
+
+        <div id="questionEditor" contenteditable="true" class="editor" data-editor="question"></div>
+      </div>
+
+      <div id="dynamic" class="dynamic"></div>
+
+      <div style="display:flex;gap:10px;margin-top:12px">
+            <button id="#" class="btn ghost"><i class="fa-solid fa-plus"></i> Question</button>
+        <button id="toggleAnswer" class="btn ghost"><i class="fa-solid fa-plus"></i> Add Solution</button>
+        <button id="toggleHint" class="btn ghost"><i class="fa-solid fa-plus"></i> Add Hint</button>
+          <button id="toggleExhibit" class="btn ghost">
+    <i class="fa-solid fa-paperclip"></i> Add Exhibit
+  </button>
+      </div>
+
+      <div id="answerBlock" style="display:none;margin-top:10px">
+        <label>Answer</label>
+        <div id="answerToolbarTop" class="toolbar-top toolbar-row"></div>
+        <div id="answerToolbarBottom" class="toolbar-bottom toolbar-row"></div>
+        <div id="answerEditor" class="editor" contenteditable="true" data-editor="answer"></div>
+      </div>
+
+      <div id="hintBlock" style="display:none;margin-top:10px">
+        <label>Hint</label>
+        <div id="hintToolbarTop" class="toolbar-top toolbar-row"></div>
+        <div id="hintToolbarBottom" class="toolbar-bottom toolbar-row"></div>
+        <div id="hintEditor" class="editor" contenteditable="true" data-editor="hint"></div>
+      </div>
+
+      <div id="exhibitBlock" style="display:none;margin-top:14px">
+
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+    <label>Exhibits</label>
+    <button id="addExhibitRow" class="btn small inline primary">
+      <i class="fa-solid fa-plus"></i> Add
+    </button>
+  </div>
+
+  <table style="width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden">
+    <thead style="background:#e5e7eb">
+      <tr>
+        <th style="padding:10px;font-size:13px;text-align:left">Exhibit Title</th>
+        <th style="padding:10px;font-size:13px;text-align:left">Exhibit (Upto 2 MB)</th>
+        <th style="padding:10px;font-size:13px;text-align:center;width:80px">Action</th>
+      </tr>
+    </thead>
+    <tbody id="exhibitTableBody"></tbody>
+  </table>
+
+</div>
+
+
+      <div class="controls-row" style="margin-top:12px;">
+        <button id="backBtn" class="btn ghost"><i class="fa-solid fa-arrow-left"></i> Back</button>
+        <button id="saveBtn" class="btn primary"><i class="fa-solid fa-floppy-disk"></i> Save</button>
+        <button id="saveNextBtn" class="btn" style="background:#10b981;color:#fff"><i
+            class="fa-solid fa-arrow-right"></i> Save & Next</button>
+        <button id="previewBtn" class="btn warn"><i class="fa-solid fa-eye"></i> Preview</button>
+
+      </div>
+    </div>
+
+    <!-- floating toolbar -->
+    <div id="floatingToolbar" class="floating-toolbar" aria-hidden="true"></div>
+
+    <!-- hidden file pickers -->
+    <input type="file" id="imgPicker" accept="image/*" hidden>
+    <input type="file" id="filePicker" hidden>
+    <input type="file" id="audioPicker" accept="audio/*" hidden>
+
+  </div><!-- container end -->
+
+  <script>
+    /* =========================
+       FLOW (first form) logic
+       ========================= */
+    const flow = {
+      Board: ["State Board", "CBSE", "ICSE"],
+      Class: ["Class 9", "Class 10"],
+      Subject: ["Chemistry", "Physics", "Maths"],
+      Chapter: ["Light", "Motion", "Algebra"],
+      Topic: ["Speed", "Acceleration", "Quadratic"]
+    };
+    const keys = Object.keys(flow);
+    let step = 0;
+    let selections = {};
+
+    const mainSelect = document.getElementById("mainSelect");
+    const path = document.getElementById("path");
+    const selectLabel = document.getElementById("selectLabel");
+    const selectError = document.getElementById("selectError");
+    const paragraphToggle = document.getElementById("paragraphToggle");
+    const paragraphContainer = document.getElementById("paragraphContainer");
+    const paragraphEditor = document.getElementById("paragraphEditor");
+    const paragraphPreview = document.getElementById("paragraphPreview");
+    const paragraphTitleView = document.getElementById("paragraphTitleView");
+    const paragraphSearch = document.getElementById("paragraphSearch");
+    const paragraphList = document.getElementById("paragraphList");
+    const addNewParagraphBtn = document.getElementById("addNewParagraphBtn");
+    // const addBtn = document.getElementById("addBtn");
+    const qTypeWrapper = document.getElementById("qTypeWrapper");
+    const paraPreviewBtn = document.getElementById("paraPreviewBtn");
+    const paraEditBtn = document.getElementById("paraEditBtn");
+    const paragraphEditArea = document.getElementById("paragraphEditArea");
+    const paragraphSidebar = document.getElementById("paragraphSidebar");
+
+    const paraBackBtn = document.getElementById("paraBackBtn");
+
+    paraBackBtn.addEventListener("click", () => {
+      isNewParagraph = false;
+
+      // Restore buttons
+      paraEditBtn.style.display = "";
+      paraPreviewBtn.style.display = "";
+      paraBackBtn.style.display = "none";
+
+      // Restore title
+      document.querySelector(".paragraph-main-title").textContent = "Paragraph section";
+
+      // Disable preview editing
+      paragraphPreview.contentEditable = false;
+
+      // Reset view
+      paragraphPreview.innerHTML =
+        `<span style="font-size:18px;color:#111;opacity:0.8;">Paragraph will appear here</span>`;
+
+      paragraphEditArea.style.display = "none";
+    });
+
+
+    // Paragraph state
+    let savedParagraphs = [
+      { id: 1, title: "Paragraph 1", text: "Motion is a change in the position of an object with respect to time.", pinned: false },
+      { id: 2, title: "Paragraph 2", text: "Light travels in straight lines and can reflect or refract when it meets a surface.", pinned: false },
+      { id: 3, title: "Paragraph 3", text: "Speed is the rate at which an object covers distance in a given amount of time.", pinned: false }
+    ];
+    let selectedParagraphId = null;
+    let paragraphMode = "preview"; // "preview" or "edit"
+
+    // ✅ STEP 2: STATE FLAG (ADD HERE)
+    let isNewParagraph = false;
+
+    function loadOptions() {
+      mainSelect.innerHTML = `<option value="">Select ${keys[step]}</option>`;
+      flow[keys[step]].forEach(v => {
+        const opt = document.createElement("option");
+        opt.value = v;
+        opt.textContent = v;
+        mainSelect.appendChild(opt);
+      });
+      lockUI();
+      selectError.textContent = "";
+      selectLabel.innerHTML = `<span class="select-arrow">➜</span> Select ${keys[step]}`;
+    }
+
+    function renderPath() {
+      path.innerHTML = "";
+      keys.forEach((k, i) => {
+        const tag = document.createElement("span");
+        tag.innerHTML = `<i class="fa-solid fa-pen-to-square"></i> ${selections[k] || k}`;
+
+        if (i < step) tag.classList.add("done");
+        if (i === step) tag.classList.add("active");
+        path.appendChild(tag);
+      });
+      if (step < keys.length) {
+        selectLabel.innerHTML = `<span class="select-arrow">➜</span> Select ${keys[step]}`;
+      } else {
+        selectLabel.innerHTML = `Completed`;
+      }
+    }
+
+    function lockUI() {
+      qRowTop.classList.add("locked");
+      document.getElementById("qDetailsWrapper").classList.add("locked");
+      document.getElementById("fetchWrapper").classList.add("locked");
+      // addBtn.classList.add("locked");
+      document.getElementById("statusBar").classList.add("locked");
+      document.querySelectorAll('.two-row').forEach(el => el.classList.add('locked'));
+      document.getElementById("fetchOptions").style.display = "none";
+    }
+    function unlockUI() {
+      qRowTop.classList.remove("locked");
+      document.getElementById("qDetailsWrapper").classList.remove("locked");
+      document.getElementById("fetchWrapper").classList.remove("locked");
+      // addBtn.classList.remove("locked");
+      document.getElementById("statusBar").classList.remove("locked");
+      document.querySelectorAll('.two-row').forEach(el => el.classList.remove('locked'));
+    }
+
+
+    const flowQTypeSelect = document.getElementById("flowQType");
+    const formEditor = document.getElementById("formEditor");
+    const questionEditor = document.getElementById("questionEditor");
+    questionEditor.addEventListener("focus", () => {
+  const ph = questionEditor.querySelector(".editor-placeholder");
+  if (ph) ph.remove();
+});
+
+questionEditor.addEventListener("input", () => {
+  const ph = questionEditor.querySelector(".editor-placeholder");
+  if (ph) ph.remove();
+});
+
+    flowQTypeSelect.addEventListener("change", () => {
+      const selectedType = flowQTypeSelect.value;
+      if (!selectedType) return;
+
+      // Map UI type → internal type
+      let mapped = "MCQ SINGLE CORRECT";
+      const t = selectedType.toLowerCase();
+
+      if (t.includes("mcq")) mapped = "MCQ SINGLE CORRECT";
+      else if (t.includes("true")) mapped = "TRUE/FALSE";
+      else if (t.includes("fill")) mapped = "FILL IN THE BLANKS";
+      else if (t.includes("matching")) mapped = "MATCH THE PAIRS";
+      else if (t.includes("assertion")) mapped = "ASSERTION REASON";
+      else if (t.includes("diagram")) mapped = "DIAGRAM";
+      else if (t.includes("short")) mapped = "SHORT ANSWER";
+      else if (t.includes("subjective")) mapped = "SUBJECTIVE";
+
+      // Update hidden fields
+      document.getElementById("qType").value = mapped;
+
+      // Breadcrumb update
+      const breadcrumbParts = keys.map(k => selections[k]).filter(Boolean);
+      document.getElementById("breadcrumb").value =
+        breadcrumbParts.join(" | ") + " | " + selectedType;
+
+      // Clear previous question content
+      questionEditor.innerHTML = "";
+      document.getElementById("answerEditor").innerHTML = "";
+      document.getElementById("hintEditor").innerHTML = "";
+      document.getElementById("dynamic").innerHTML = "";
+
+      // Build new question UI
+      try {
+        buildForType(mapped);
+      } catch (e) {
+        console.warn("buildForType error:", e);
+      }
+
+      // Show second form
+      formEditor.style.display = "block";
+      formEditor.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+
+    // initial load of options
+    loadOptions();
+    renderPath();
+    enablePathClick();
+
+    // NEW: populate mainSelect
+    mainSelect.addEventListener("change", () => {
+      const val = mainSelect.value;
+      if (!val) {
+        selectError.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> Please select ${keys[step]} first!`;
+        return;
+      }
+      selectError.textContent = "";
+
+      // save selection
+      selections[keys[step]] = val;
+
+      // continue normal step logic
+      step++;
+      if (step < keys.length) {
+        renderPath();
+        enablePathClick();
+        loadOptions();
+      } else {
+        mainSelect.style.display = "none";
+        renderPath();
+        enablePathClick();
+        unlockUI();
+      }
+    });
+
+    // fetch GPT toggle
+    const fetchGPTCheckbox = document.getElementById("fetchGPT");
+    const fetchOptionsDiv = document.getElementById("fetchOptions");
+    fetchGPTCheckbox.addEventListener("change", () => {
+      fetchOptionsDiv.style.display = fetchGPTCheckbox.checked ? "flex" : "none";
+    });
+
+    /* =========================
+       Paragraph Type Question logic
+       ========================= */
+
+    paragraphToggle.addEventListener("change", () => {
+      paragraphContainer.style.display = paragraphToggle.checked ? "block" : "none";
+      if (paragraphToggle.checked) {
+        setParagraphMode("preview");
+        renderParagraphList("");
+      }
+    });
+
+    function escapeHtml(s) { if (!s) return ""; return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+
+    function renderParagraphList(query) {
+      paragraphList.innerHTML = "";
+      const q = (query || "").trim().toLowerCase();
+      const list = savedParagraphs.filter(p =>
+        !q || p.title.toLowerCase().includes(q) || p.text.toLowerCase().includes(q)
+      );
+      if (!list.length) {
+        const empty = document.createElement("div");
+        empty.style.padding = "8px";
+        empty.style.fontSize = "12px";
+        empty.style.color = "#111";
+        empty.textContent = "No paragraphs found";
+        paragraphList.appendChild(empty);
+        return;
+      }
+      list.forEach(p => {
+        const item = document.createElement("div");
+        item.className = "paragraph-item";
+        item.dataset.id = p.id;
+
+        const left = document.createElement("div");
+        left.className = "paragraph-item-left";
+        const title = document.createElement("div");
+        title.className = "paragraph-item-title";
+        title.textContent = p.title;
+        const snippet = document.createElement("div");
+        snippet.className = "paragraph-item-snippet";
+        snippet.textContent = p.text;
+        left.appendChild(title);
+        left.appendChild(snippet);
+
+        // Actions: 3-dot menu
+        const actions = document.createElement("div");
+        actions.className = "paragraph-item-actions";
+
+        const menuBtn = document.createElement("button");
+        menuBtn.className = "menu-dot-btn";
+        menuBtn.innerHTML = "⋮";
+menuBtn.onclick = (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+
+  // Remove any existing menu
+  document.querySelectorAll('.menu-dropdown').forEach(m => m.remove());
+
+  const menu = document.createElement('div');
+  menu.className = 'menu-dropdown';
+
+  // Build menu buttons
+  const useBtn = document.createElement('button');
+  useBtn.innerHTML = '<i class="fa-solid fa-check"></i>&nbsp; Use Paragraph';
+  useBtn.onclick = () => {
+    loadParagraphIntoMain(p, false);
+    menu.remove();
+  };
+
+  const editBtn = document.createElement('button');
+  editBtn.innerHTML = '<i class="fa-solid fa-pen"></i>&nbsp; Edit Paragraph';
+  editBtn.onclick = () => {
+    startParagraphEdit(p);
+    menu.remove();
+  };
+
+  const deleteBtn = document.createElement('button');
+  deleteBtn.innerHTML = '<i class="fa-solid fa-trash"></i>&nbsp; Delete Paragraph';
+  deleteBtn.onclick = () => {
+    savedParagraphs = savedParagraphs.filter(x => x.id !== p.id);
+    renderParagraphList(paragraphSearch.value);
+    menu.remove();
+  };
+
+  menu.append(useBtn, editBtn, deleteBtn);
+
+  // 🔑 APPEND TO BODY (IMPORTANT FIX)
+  document.body.appendChild(menu);
+
+  // 🔑 POSITION MENU RELATIVE TO BUTTON
+  const rect = menuBtn.getBoundingClientRect();
+  menu.style.position = "absolute";
+  menu.style.left = `${rect.right - 170 + window.scrollX}px`;
+  menu.style.top = `${rect.bottom + window.scrollY + 6}px`;
+  menu.style.zIndex = "999999";
+
+  // 🔑 CLICK OUTSIDE TO CLOSE
+  setTimeout(() => {
+    const closer = (evt) => {
+      if (!menu.contains(evt.target) && evt.target !== menuBtn) {
+        menu.remove();
+        document.removeEventListener('click', closer);
+      }
+    };
+    document.addEventListener('click', closer);
+  }, 0);
+};
+
+// ✅ SAFE paragraph selection
+item.onclick = (e) => {
+  if (e.target.closest('.menu-dot-btn') || e.target.closest('.menu-dropdown')) return;
+  loadParagraphIntoMain(p, false);
+};
+
+
+        // clicking item loads it into preview (like before)
+        // item.onclick = () => loadParagraphIntoMain(p, false);
+item.onclick = (e) => {
+  if (e.target.closest('.menu-dot-btn')) return;
+  loadParagraphIntoMain(p, false);
+};
+        actions.appendChild(menuBtn);
+
+        item.appendChild(left);
+        item.appendChild(actions);
+        paragraphList.appendChild(item);
+      });
+    }
+
+    paragraphSearch.addEventListener("input", e => {
+      renderParagraphList(e.target.value);
+    });
+
+    function loadParagraphIntoMain(p) {
+      isNewParagraph = false;
+      selectedParagraphId = p.id;
+
+      paragraphPreview.innerHTML = p.text || '';
+      paragraphEditor.innerHTML = p.text || '';
+
+      const titleInput = document.getElementById("paragraphTitleInput");
+      titleInput.value = p.title || "Paragraph";
+      titleInput.disabled = true;
+
+      setParagraphMode("preview");
+    }
+    addNewParagraphBtn.addEventListener("click", () => {
+      isNewParagraph = true;
+      selectedParagraphId = null;
+
+      document.querySelector(".paragraph-main-title").textContent = "Add New Paragraph";
+      paraBackBtn.style.display = "inline-flex";
+      paraEditBtn.style.display = "none";
+      paraPreviewBtn.style.display = "none";
+
+      const titleInput = document.getElementById("paragraphTitleInput");
+      titleInput.disabled = false;
+      titleInput.value = "";
+
+      paragraphPreview.innerHTML = "";
+      paragraphPreview.contentEditable = true;
+      paragraphPreview.style.display = "block";
+
+      paragraphEditArea.style.display = "block";
+
+      // ✅ ADD THIS LINE
+      paragraphEditor.innerHTML = paragraphPreview.innerHTML;
+
+      paragraphEditor.focus();
+    });
+    paragraphEditor.addEventListener("input", () => {
+      if (isNewParagraph) {
+        paragraphPreview.innerHTML = paragraphEditor.innerHTML;
+      }
+    });
+
+
+
+    /* Edit flow helpers: start edit, done save */
+    function startParagraphEdit(p) {
+      isNewParagraph = false;
+
+      paragraphMode = "edit";
+      paraEditBtn.classList.add("primary");
+      paraPreviewBtn.classList.remove("primary");
+
+      paragraphEditArea.style.display = "block";
+      paragraphPreview.style.display = "none";
+
+      const titleInput = document.getElementById("paragraphTitleInput");
+      titleInput.disabled = false;
+
+      paragraphEditor.innerHTML = p ? p.text : "";
+      paragraphEditor.focus();
+    }
+
+    function finishParagraphEditAndSave() {
+      const title = document.getElementById("paragraphTitleInput").value.trim() || "New Paragraph";
+      const html = isNewParagraph
+        ? paragraphPreview.innerHTML.trim()
+        : paragraphEditor.innerHTML.trim();
+
+      if (isNewParagraph) {
+        const newId = Date.now();
+        savedParagraphs.unshift({
+          id: newId,
+          title,
+          text: html,
+          pinned: false
+        });
+        selectedParagraphId = newId;
+      } else {
+        const p = savedParagraphs.find(x => x.id === selectedParagraphId);
+        if (p) {
+          p.title = title;
+          p.text = html;
+        }
+      }
+
+      // Reset UI
+      paraEditBtn.style.display = "";
+      paraPreviewBtn.style.display = "";
+      paragraphPreview.contentEditable = false;
+      paragraphEditArea.style.display = "none";
+      paragraphPreview.style.display = "flex";
+      paragraphPreview.innerHTML = html;
+
+      document.getElementById("paragraphTitleInput").disabled = true;
+
+      isNewParagraph = false;
+      renderParagraphList(paragraphSearch.value);
+    }
+
+    paraEditBtn.addEventListener('click', (e) => {
+      // if currently in edit mode, this acts as Done
+      if (paragraphMode === 'edit') {
+        finishParagraphEditAndSave();
+      } else {
+        // otherwise enters edit mode on currently selected paragraph or new if none
+        let current = savedParagraphs.find(p => p.id === selectedParagraphId);
+        if (current) startParagraphEdit(current);
+        else startParagraphEdit(null, true);
+      }
+    });
+
+    paraPreviewBtn.addEventListener("click", () => {
+      paragraphMode = "preview";
+
+      paragraphPreview.innerHTML = paragraphEditor.innerHTML;
+      paragraphPreview.style.display = "flex";
+      paragraphEditArea.style.display = "none";
+
+      document.getElementById("paragraphTitleInput").disabled = true;
+
+      paraPreviewBtn.classList.add("primary");
+      paraEditBtn.classList.remove("primary");
+    });
+
+
+    // Save / clear paragraph inside first form widget - hidden button removed; saving is done on Done
+    const saveParagraphBtn = document.createElement("button");
+    saveParagraphBtn.style.display = "none"; // placeholder not used
+
+    /* =========================
+       MERGE to editor form
+       ========================= */
+
+
+    document.getElementById('backBtn').addEventListener('click', () => {
+      document.getElementById('formEditor').style.display = 'none';
+      document.getElementById('formFlow').scrollIntoView({ behavior: 'smooth' });
+    });
+
+    /* =========================
+       Editor / Toolbar helpers
+       ========================= */
+
+    function toolbarDefinitions() {
+      return {
+        top: [{ type: 'font' }, { type: 'size' }],
+        bottom: [
+          { cmd: 'bold', icon: '<i class="fa-solid fa-bold"></i>' },
+          { cmd: 'italic', icon: '<i class="fa-solid fa-italic"></i>' },
+          { cmd: 'underline', icon: '<i class="fa-solid fa-underline"></i>' },
+          { cmd: 'strikeThrough', icon: '<i class="fa-solid fa-strikethrough"></i>' },
+          { cmd: 'subscript', icon: 'X₂' }, { cmd: 'superscript', icon: 'Xⁿ' },
+          { type: 'color', icon: '<i class="fa-solid fa-font"></i>' }, { type: 'highlight', icon: '<i class="fa-solid fa-highlighter"></i>' },
+          { type: 'sep' },
+          { cmd: 'justifyLeft', icon: '<i class="fa-solid fa-align-left"></i>' },
+          { cmd: 'justifyCenter', icon: '<i class="fa-solid fa-align-center"></i>' },
+          { cmd: 'justifyRight', icon: '<i class="fa-solid fa-align-right"></i>' },
+          { cmd: 'justifyFull', icon: '<i class="fa-solid fa-align-justify"></i>' },
+          { type: 'sep' },
+          { cmd: 'insertUnorderedList', icon: '<i class="fa-solid fa-list-ul"></i>' },
+          { cmd: 'insertOrderedList', icon: '<i class="fa-solid fa-list-ol"></i>' },
+          { cmd: 'outdent', icon: '<i class="fa-solid fa-indent fa-flip-horizontal"></i>' },
+          { cmd: 'indent', icon: '<i class="fa-solid fa-indent"></i>' },
+          { type: 'sep' },
+          { type: 'image', icon: '<i class="fa-solid fa-image"></i>' },
+          { type: 'video', icon: '<i class="fa-brands fa-youtube"></i>' },
+          { type: 'file', icon: '<i class="fa-solid fa-file"></i>' },
+          { type: 'table', icon: '<i class="fa-solid fa-table"></i>' },
+          { type: 'mathInline', icon: '∑' }, { type: 'mathBlock', icon: '∑B' },
+          { cmd: 'insertHorizontalRule', icon: '<i class="fa-solid fa-minus"></i>' },
+          { cmd: 'clean', icon: '<i class="fa-solid fa-broom"></i>' }
+        ]
+      };
+    }
+
+    function createMaterialToolbar(topEl, bottomEl, editorId) {
+      if (!topEl || !bottomEl) return;
+      topEl.innerHTML = ''; bottomEl.innerHTML = '';
+      const defs = toolbarDefinitions();
+      defs.top.forEach(item => {
+        if (item.type === 'font') {
+          const sel = document.createElement('select'); sel.className = 'font-select';
+          ['Inter', 'Arial', 'Georgia', 'Times New Roman', 'Courier New', 'Tahoma'].forEach(f => {
+            const o = document.createElement('option'); o.value = f; o.textContent = f; sel.appendChild(o);
+          });
+          sel.onchange = () => document.execCommand('fontName', false, sel.value);
+          topEl.appendChild(sel);
+        }
+        if (item.type === 'size') {
+          const sel = document.createElement('select'); sel.className = 'size-select';
+          [['12px', '1'], ['14px', '2'], ['16px', '3'], ['18px', '4'], ['20px', '5'], ['24px', '6']].forEach(s => {
+            const o = document.createElement('option'); o.value = s[1]; o.textContent = s[0]; sel.appendChild(o);
+          });
+          sel.onchange = () => document.execCommand('fontSize', false, sel.value);
+          topEl.appendChild(sel);
+        }
+      });
+      defs.bottom.forEach(item => {
+        if (item.type === 'sep') {
+          const s = document.createElement('div'); s.className = 'sep'; s.style.width = "1px"; s.style.height = "24px"; bottomEl.appendChild(s); return;
+        }
+        if (item.type === 'color' || item.type === 'highlight') {
+          const inp = document.createElement('input'); inp.type = 'color'; inp.className = 'small-color'; inp.style.width = '36px'; inp.style.height = '36px'; inp.style.borderRadius = '6px';
+          inp.oninput = () => { if (item.type === 'color') document.execCommand('foreColor', false, inp.value); else document.execCommand('hiliteColor', false, inp.value); };
+          bottomEl.appendChild(inp); return;
+        }
+        if (item.type === 'image') { const b = createMuiIconBtn(item.icon); b.onclick = () => pickImage(editorId); bottomEl.appendChild(b); return; }
+        if (item.type === 'video') { const b = createMuiIconBtn(item.icon); b.onclick = () => insertVideo(editorId); bottomEl.appendChild(b); return; }
+        if (item.type === 'file') { const b = createMuiIconBtn(item.icon); b.onclick = () => pickFile(editorId); bottomEl.appendChild(b); return; }
+        if (item.type === 'table') { const b = createMuiIconBtn(item.icon); b.onclick = () => openTableDialog(editorId); bottomEl.appendChild(b); return; }
+        if (item.type === 'mathInline') { const b = createMuiIconBtn(item.icon); b.onclick = () => insertInlineMath(editorId); bottomEl.appendChild(b); return; }
+        if (item.type === 'mathBlock') { const b = createMuiIconBtn(item.icon); b.onclick = () => insertBlockMath(editorId); bottomEl.appendChild(b); return; }
+        const btn = createMuiIconBtn(item.icon);
+        btn.onclick = (e) => { e.preventDefault(); if (item.cmd === 'clean') return cleanFormatting(editorId); document.execCommand(item.cmd, false, null); };
+        bottomEl.appendChild(btn);
+      });
+    }
+
+    function createMuiIconBtn(html) { const b = document.createElement('button'); b.className = 'mui-btn'; b.type = 'button'; b.innerHTML = `<span class="icon">${html}</span>`; return b; }
+    function cleanFormatting(editorId) { const el = document.getElementById(editorId); if (!el) return; el.querySelectorAll('*').forEach(n => n.removeAttribute('style')); }
+
+    function pickImage(editorId) {
+      const p = document.getElementById('imgPicker');
+      p.onchange = (e) => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => insertHtml(editorId, `<img src="${r.result}" style="max-width:100%;border-radius:6px"/>`); r.readAsDataURL(f); };
+      p.click();
+    }
+    function pickFile(editorId) {
+      const p = document.getElementById('filePicker');
+      p.onchange = (e) => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => insertHtml(editorId, `<a href="${r.result}" download="${escape(f.name)}" style="display:inline-block;padding:6px 8px;background:#eef4ff;border-radius:6px">${f.name}</a>`); r.readAsDataURL(f); };
+      p.click();
+    }
+    function insertVideo(editorId) {
+      const url = prompt('Paste YouTube URL:'); if (!url) return;
+      let id = null;
+      try {
+        const u = new URL(url);
+        if (u.hostname.includes('youtube')) id = u.searchParams.get('v') || u.pathname.split('/').pop();
+        else if (u.hostname.includes('youtu.be')) id = u.pathname.split('/').pop();
+      } catch (e) { id = url; }
+      insertHtml(editorId, `<div style="position:relative;padding-top:56.25%"><iframe src="https://www.youtube.com/embed/${id}" frameborder="0" style="position:absolute;left:0;top:0;width:100%;height:100%" allowfullscreen></iframe></div>`);
+    }
+    function insertHtml(editorId, html) {
+      const el = document.getElementById(editorId); if (!el) return; el.focus();
+      try { document.execCommand('insertHTML', false, html); }
+      catch (e) {
+        const sel = window.getSelection(); if (!sel || !sel.rangeCount) { el.innerHTML += html; return; }
+        const range = sel.getRangeAt(0); range.deleteContents(); range.insertNode(range.createContextualFragment(html));
+      }
+    }
+
+    /* Math insertion */
+    function insertInlineMath(editorId) { const latex = prompt('Enter LaTeX (inline): e.g. a^2 + b^2 = c^2'); if (!latex) return; insertHtml(editorId, `\\(${latex}\\)`); if (window.MathJax) MathJax.typesetPromise(); }
+    function insertBlockMath(editorId) { const latex = prompt('Enter LaTeX (block)'); if (!latex) return; insertHtml(editorId, `<div>\\[${latex}\\]</div>`); if (window.MathJax) MathJax.typesetPromise(); }
+
+    /* Table helpers */
+    function openTableDialog(editorId) {
+      const rows = parseInt(prompt('Rows', '2')); if (!rows) return;
+      const cols = parseInt(prompt('Cols', '2')); if (!cols) return;
+      let html = `<table data-advtable="1" style="width:100%;border:1px solid #e6f0ff"><tbody>`;
+      for (let r = 0; r < rows; r++) { html += '<tr>'; for (let c = 0; c < cols; c++) { html += '<td contenteditable="true">&nbsp;</td>'; } html += '</tr>'; }
+      html += '</tbody></table>';
+      insertHtml(editorId, html); attachTableEvents();
+    }
+
+    function attachTableEvents() {
+      document.querySelectorAll('table[data-advtable="1"]').forEach(tbl => {
+        if (tbl.dataset._attached) return; tbl.dataset._attached = '1';
+        Array.from(tbl.querySelectorAll('td,th')).forEach(cell => {
+          cell.addEventListener('click', e => {
+            if (!e.ctrlKey && !e.metaKey) clearTableSelection(tbl);
+            cell.classList.toggle('selected');
+            showTableToolbar(cell);
+            e.stopPropagation();
+          });
+        });
+      });
+    }
+    function clearTableSelection(tbl) { tbl.querySelectorAll('td.selected,th.selected').forEach(c => c.classList.remove('selected')); hideFloatingToolbar(); }
+    function showTableToolbar(cell) {
+      const tb = getFloatingToolbar(); tb.innerHTML = '';
+      const container = document.createElement('div'); container.style.display = 'flex'; container.style.gap = '6px';
+      ['+Row', '+Col', 'DelRow', 'DelCol', 'Merge', 'Split', 'Toggle'].forEach(txt => { const b = document.createElement('button'); b.className = 'mui-btn'; b.innerText = txt; container.appendChild(b); });
+      tb.appendChild(container);
+      const rect = cell.getBoundingClientRect();
+      tb.style.left = `${rect.left + window.scrollX}px`; tb.style.top = `${rect.top + window.scrollY - 46}px`; tb.style.display = 'block';
+      const btns = container.querySelectorAll('button');
+      btns[0].onclick = () => addRow(cell); btns[1].onclick = () => addCol(cell); btns[2].onclick = () => deleteRow(cell); btns[3].onclick = () => deleteCol(cell);
+      btns[4].onclick = () => mergeSelectedCells(cell.closest('table')); btns[5].onclick = () => splitCell(cell); btns[6].onclick = () => toggleTableBorder(cell.closest('table'));
+    }
+    function addRow(cell) { const tr = cell.closest('tr'); const table = tr.closest('table'); const clone = tr.cloneNode(true); clone.querySelectorAll('td,th').forEach(td => td.innerHTML = '&nbsp;'); tr.parentNode.insertBefore(clone, tr.nextSibling); attachTableEvents(); }
+    function addCol(cell) { const table = cell.closest('table'); const idx = Array.from(cell.parentElement.children).indexOf(cell); Array.from(table.rows).forEach(r => { const newTd = document.createElement('td'); newTd.contentEditable = true; newTd.innerHTML = '&nbsp;'; if (r.children[idx]) r.children[idx].after(newTd); else r.appendChild(newTd); }); attachTableEvents(); }
+    function deleteRow(cell) { const tr = cell.closest('tr'); const table = tr.closest('table'); if (table.rows.length <= 1) return alert('Cannot delete last row'); tr.remove(); }
+    function deleteCol(cell) { const table = cell.closest('table'); const idx = Array.from(cell.parentElement.children).indexOf(cell); const colCount = table.rows[0].cells.length; if (colCount <= 1) return alert('Cannot delete last column'); Array.from(table.rows).forEach(r => { if (r.cells[idx]) r.cells[idx].remove(); }); }
+    function toggleTableBorder(table) { const has = table.style.borderStyle === 'none'; if (has) { table.style.border = '1px solid #e6f0ff'; table.querySelectorAll('td,th').forEach(td => td.style.border = '1px solid #e6f0ff'); } else { table.style.border = 'none'; table.querySelectorAll('td,th').forEach(td => td.style.border = 'none'); } }
+    function mergeSelectedCells(table) {
+      const sel = Array.from(table.querySelectorAll('td.selected,th.selected')); if (sel.length < 2) return alert('Select at least two contiguous cells (Ctrl+click).');
+      const coords = sel.map(c => { const r = Array.from(table.rows).indexOf(c.parentElement); const col = Array.from(c.parentElement.children).indexOf(c); return { cell: c, row: r, col: col }; });
+      const rows = coords.map(x => x.row), cols = coords.map(x => x.col);
+      const minR = Math.min(...rows), maxR = Math.max(...rows), minC = Math.min(...cols), maxC = Math.max(...cols);
+      for (let r = minR; r <= maxR; r++) {
+        for (let c = minC; c <= maxC; c++) {
+          const row = table.rows[r]; if (!row) return alert('Irregular selection');
+          const cell = row.cells[c]; if (!cell) return alert('Irregular selection');
+          if (!sel.includes(cell)) return alert('Selection must be contiguous rectangle');
+        }
+      }
+      const first = table.rows[minR].cells[minC];
+      const rowspan = maxR - minR + 1; const colspan = maxC - minC + 1;
+      first.rowSpan = rowspan; first.colSpan = colspan;
+      for (let r = minR; r <= maxR; r++) {
+        for (let c = minC; c <= maxC; c++) {
+          if (r === minR && c === minC) continue;
+          const cell = table.rows[r].cells[c]; if (cell) cell.remove();
+        }
+      }
+      table.querySelectorAll('td.selected,th.selected').forEach(c => c.classList.remove('selected'));
+    }
+    function splitCell(cell) {
+      const table = cell.closest('table'); const rowspan = cell.rowSpan || 1; const colspan = cell.colSpan || 1;
+      if (rowspan === 1 && colspan === 1) return alert('Cell not merged.');
+      const tr = cell.parentElement; const rIndex = Array.from(table.rows).indexOf(tr); const cIndex = Array.from(tr.children).indexOf(cell);
+      cell.rowSpan = 1; cell.colSpan = 1;
+      for (let r = 0; r < rowspan; r++) {
+        const targetRow = table.rows[rIndex + r] || table.insertRow(rIndex + r);
+        for (let c = 0; c < colspan; c++) {
+          if (r === 0 && c === 0) continue;
+          const newCell = document.createElement('td'); newCell.contentEditable = true; newCell.innerHTML = '&nbsp;';
+          const ref = targetRow.children[cIndex + c]; if (ref) targetRow.insertBefore(newCell, ref); else targetRow.appendChild(newCell);
+        }
+      }
+      attachTableEvents();
+    }
+
+    const floatingToolbar = document.getElementById('floatingToolbar');
+    function getFloatingToolbar() { return floatingToolbar; }
+    function hideFloatingToolbar() { floatingToolbar.style.display = 'none'; }
+    document.addEventListener('click', e => {
+      if (e.target.closest('.opt-editor') || e.target.closest('table') || e.target.closest('#floatingToolbar') || e.target.closest('#paragraphEditor')) return;
+      hideFloatingToolbar();
+      document.querySelectorAll('td.selected,th.selected').forEach(c => c.classList.remove('selected'));
+    });
+
+    function showOptionToolbar(targetEditor) {
+      // disable small toolbar for paragraph preview mode
+      if (targetEditor.id === 'paragraphEditor' && paragraphMode === 'preview') return;
+      const tb = getFloatingToolbar(); tb.innerHTML = '';
+      const container = document.createElement('div'); container.style.display = 'flex'; container.style.gap = '6px';
+      const actions = [
+        { label: '<i class="fa-solid fa-bold"></i>', fn: () => document.execCommand('bold') },
+        { label: '<i class="fa-solid fa-italic"></i>', fn: () => document.execCommand('italic') },
+        { label: '<i class="fa-solid fa-underline"></i>', fn: () => document.execCommand('underline') },
+        { label: 'Sub', fn: () => document.execCommand('subscript') },
+        { label: 'Sup', fn: () => document.execCommand('superscript') },
+        { label: 'Img', fn: () => pickImage(targetEditor.id) },
+        { label: 'File', fn: () => pickFile(targetEditor.id) },
+        { label: 'Math', fn: () => insertInlineMath(targetEditor.id) }
+      ];
+      actions.forEach(a => {
+        const b = document.createElement('button'); b.className = 'mui-btn'; b.innerHTML = a.label;
+        b.onclick = e => { e.preventDefault(); a.fn(); };
+        container.appendChild(b);
+      });
+      tb.appendChild(container);
+      const rect = targetEditor.getBoundingClientRect();
+      tb.style.left = `${rect.left + window.scrollX}px`;
+      tb.style.top = `${rect.top + window.scrollY - 56}px`;
+      tb.style.display = 'block';
+    }
+
+    function attachOptionEditorListeners() {
+      document.querySelectorAll('.opt-editor').forEach(ed => {
+        if (ed.dataset._attached) return; ed.dataset._attached = '1';
+        ed.addEventListener('focus', () => showOptionToolbar(ed));
+        ed.addEventListener('click', () => showOptionToolbar(ed));
+      });
+      const ped = document.getElementById('paragraphEditor');
+      if (ped && !ped.dataset._attached) {
+        ped.dataset._attached = '1';
+        ped.addEventListener('focus', () => showOptionToolbar(ped));
+        ped.addEventListener('click', () => showOptionToolbar(ped));
+      }
+    }
+
+    /* Dynamic question builder */
+    const qTypeEl = document.getElementById('qType');
+    const dynamicArea = document.getElementById('dynamic');
+
+    function clearDynamic() { dynamicArea.innerHTML = ''; }
+/* ✅ ADD THIS FUNCTION RIGHT HERE */
+function setQuestionHint(text) {
+  if (!questionEditor.innerHTML.trim()) {
+    questionEditor.innerHTML =
+      `<span class="editor-placeholder">${text}</span>`;
+  }
+}
+
+
+function buildForType(type) {
+  clearDynamic();
+  if (!type) return;
+
+  /* ---------- QUESTION PLACEHOLDER ---------- */
+  function setQuestionHint(text) {
+    if (!questionEditor.innerHTML.trim()) {
+      questionEditor.innerHTML =
+        `<span class="editor-placeholder">${text}</span>`;
+    }
+  }
+
+  /* ---------- MCQ ---------- */
+  if (type.includes('MCQ')) {
+    setQuestionHint("Type your multiple choice question here…");
+
+    const isMulti = type.includes('MULTIPLE');
+    const wrap = document.createElement('div');
+    wrap.className = 'options';
+
+    for (let i = 0; i < 4; i++) {
+      const opt = makeOption(i, isMulti);
+      opt.querySelector('.opt-editor').innerHTML =
+        `<span class="editor-placeholder">Option ${String.fromCharCode(65 + i)}</span>`;
+      wrap.appendChild(opt);
+    }
+
+    const add = document.createElement('button');
+    add.className = 'small-btn';
+    add.innerHTML = '<i class="fa-solid fa-plus"></i> Add Option';
+    add.onclick = () => {
+      const idx = wrap.children.length;
+      const opt = makeOption(idx, isMulti);
+      opt.querySelector('.opt-editor').innerHTML =
+        `<span class="editor-placeholder">Option ${String.fromCharCode(65 + idx)}</span>`;
+      wrap.appendChild(opt);
+      attachOptionEditorListeners();
+    };
+
+    dynamicArea.appendChild(wrap);
+    dynamicArea.appendChild(add);
+    attachOptionEditorListeners();
+  }
+
+  /* ---------- TRUE / FALSE ---------- */
+  else if (type === 'TRUE/FALSE') {
+    setQuestionHint("Type your True / False question here…");
+
+    const wrap = document.createElement('div');
+    wrap.className = 'options';
+
+    const a = makeOption(0, false);
+    a.querySelector('.opt-editor').innerHTML = 'True';
+
+    const b = makeOption(1, false);
+    b.querySelector('.opt-editor').innerHTML = 'False';
+
+    wrap.appendChild(a);
+    wrap.appendChild(b);
+    dynamicArea.appendChild(wrap);
+    attachOptionEditorListeners();
+  }
+
+  /* ---------- FILL IN THE BLANKS ---------- */
+  else if (type === 'FILL IN THE BLANKS') {
+    setQuestionHint("Type the sentence with blanks ( ___ ) here…");
+
+    const l = document.createElement('label');
+    l.innerText = 'Correct Answers (comma separated)';
+
+    const i = document.createElement('input');
+    i.type = 'text';
+    i.id = 'fillAnswers';
+    i.placeholder = 'Example: oxygen, nitrogen';
+
+    dynamicArea.appendChild(l);
+    dynamicArea.appendChild(i);
+  }
+
+ /* ---------- ASSERTION REASON ---------- */
+  else if (type === 'ASSERTION REASON') {
+    setQuestionHint(
+      "Assertion (A): Write the assertion statement.\nReason (R): Write the reason statement."
+    );
+  }
+
+  /* ---------- DIAGRAM ---------- */
+  else if (type === 'DIAGRAM') {
+    setQuestionHint(
+      "Insert the diagram and write the question related to the diagram here…"
+    );
+  }
+
+  /* ---------- SHORT ANSWER ---------- */
+  else if (type === 'SHORT ANSWER') {
+    setQuestionHint(
+      "Write a short answer type question here (2–3 sentences expected)…"
+    );
+  }
+
+  /* ---------- SUBJECTIVE ---------- */
+  else if (type === 'SUBJECTIVE') {
+    setQuestionHint(
+      "Write a descriptive / long answer question here…"
+    );
+  }
+
+
+  /* ---------- INTEGER TYPE ---------- */
+  else if (type === 'INTEGER TYPE') {
+    setQuestionHint("Type the numerical question here…");
+
+    const lab = document.createElement('label');
+    lab.innerText = 'Integer Answer';
+
+    const inp = document.createElement('input');
+    inp.type = 'number';
+    inp.id = 'intAnswer';
+    inp.placeholder = 'Enter correct integer answer';
+
+    dynamicArea.appendChild(lab);
+    dynamicArea.appendChild(inp);
+  }
+
+  /* ---------- COMPREHENSION ---------- */
+  else if (type === 'COMPREHENSION') {
+    setQuestionHint("Type the comprehension question based on the passage…");
+
+    const lbl = document.createElement('label');
+    lbl.innerText = 'Passage';
+
+    const ttop = document.createElement('div');
+    ttop.className = 'toolbar-top toolbar-row';
+    ttop.id = 'passageToolbarTop';
+
+    const tbot = document.createElement('div');
+    tbot.className = 'toolbar-bottom toolbar-row';
+    tbot.id = 'passageToolbarBottom';
+
+    const pEd = document.createElement('div');
+    pEd.className = 'editor';
+    pEd.id = 'passageEditor';
+    pEd.contentEditable = true;
+    pEd.innerHTML =
+      `<span class="editor-placeholder">Type passage here…</span>`;
+
+    createMaterialToolbar(ttop, tbot, 'passageEditor');
+
+    dynamicArea.appendChild(lbl);
+    dynamicArea.appendChild(ttop);
+    dynamicArea.appendChild(tbot);
+    dynamicArea.appendChild(pEd);
+
+    const subLabel = document.createElement('label');
+    subLabel.style.marginTop = '10px';
+    subLabel.innerText = 'Sub-questions';
+
+    const subWrap = document.createElement('div');
+    subWrap.id = 'subquestions';
+
+    const addSub = document.createElement('button');
+    addSub.className = 'small-btn';
+    addSub.innerHTML = '<i class="fa-solid fa-plus"></i> Add Sub-question';
+    addSub.onclick = () => addSubQuestion(subWrap);
+
+    dynamicArea.appendChild(subLabel);
+    dynamicArea.appendChild(subWrap);
+    dynamicArea.appendChild(addSub);
+  }
+
+  /* ---------- INTEGER TYPE ---------- */
+  else if (type === 'INTEGER TYPE') {
+    setQuestionHint("Type the numerical question here…");
+
+    const lab = document.createElement('label');
+    lab.innerText = 'Integer Answer';
+
+    const inp = document.createElement('input');
+    inp.type = 'number';
+    inp.id = 'intAnswer';
+    inp.placeholder = 'Enter correct integer answer';
+
+    dynamicArea.appendChild(lab);
+    dynamicArea.appendChild(inp);
+  }
+
+  /* ---------- MATCH THE PAIRS ---------- */
+  else if (type === 'MATCH THE PAIRS') {
+    setQuestionHint("Match items from Column A with Column B…");
+
+    const container = document.createElement('div');
+
+    for (let i = 0; i < 3; i++) {
+      const row = makePairRow(i);
+      const inputs = row.querySelectorAll('input');
+      inputs[0].placeholder = `Column A ${i + 1}`;
+      inputs[1].placeholder = `Column B ${i + 1}`;
+      container.appendChild(row);
+    }
+
+    const add = document.createElement('button');
+    add.className = 'small-btn';
+    add.innerText = '+ Add Pair';
+    add.onclick = () => container.appendChild(makePairRow(container.children.length));
+
+    dynamicArea.appendChild(container);
+    dynamicArea.appendChild(add);
+  }
+}
+
+
+    function makeOption(idx, isMulti) {
+      const option = document.createElement('div'); option.className = 'option';
+      const selWrap = document.createElement('div'); selWrap.style.width = '34px';
+      const input = document.createElement('input'); input.type = isMulti ? 'checkbox' : 'radio'; input.name = 'optSel';
+      selWrap.appendChild(input);
+      const editor = document.createElement('div'); editor.className = 'opt-editor'; editor.contentEditable = true;
+      editor.id = 'opt_' + Math.random().toString(36).slice(2, 9);
+      const actions = document.createElement('div'); actions.className = 'opt-actions';
+     // ICON 1: Image / Video
+const img = document.createElement('button');
+img.className = 'small-btn';
+img.title = 'Add Image / Video';
+img.innerHTML = '<i class="fa-solid fa-photo-film"></i>';
+img.onclick = () => pickImage(editor.id); // image only (no popup)
+
+// ICON 2: Document / Audio
+const file = document.createElement('button');
+file.className = 'small-btn';
+file.title = 'Add Document / Audio';
+file.innerHTML = '<i class="fa-solid fa-file-audio"></i>';
+file.onclick = () => pickFile(editor.id);
+
+// ICON 3: Delete
+const del = document.createElement('button');
+del.className = 'small-btn';
+del.title = 'Delete option';
+del.innerHTML = '<i class="fa-solid fa-trash"></i>';
+del.onclick = () => option.remove();
+
+actions.appendChild(img);
+actions.appendChild(file);
+actions.appendChild(del);
+
+      actions.appendChild(img); actions.appendChild(file); actions.appendChild(del);
+      option.appendChild(selWrap); option.appendChild(editor); option.appendChild(actions);
+      setTimeout(() => attachOptionEditorListeners(), 20);
+      return option;
+    }
+
+    function makePairRow(i) {
+      const row = document.createElement('div'); row.className = 'pair-row';
+      const a = document.createElement('input'); a.type = 'text'; a.placeholder = `A${i + 1}`; a.style.flex = '1';
+      const b = document.createElement('input'); b.type = 'text'; b.placeholder = `B${i + 1}`; b.style.flex = '1';
+      const d = document.createElement('button'); d.className = 'small-btn'; d.innerHTML = '<i class="fa-solid fa-trash"></i>'; d.onclick = () => row.remove();
+      row.appendChild(a); row.appendChild(b); row.appendChild(d); return row;
+    }
+
+    function addSubQuestion(container) {
+      const box = document.createElement('div'); box.className = 'sub-block';
+      box.innerHTML = `
+        <label>Sub-question Type</label>
+        <select class="subType">
+          <option>MCQ SINGLE CORRECT</option>
+          <option>MCQ MULTIPLE CORRECT</option>
+          <option>TRUE/FALSE</option>
+          <option>INTEGER TYPE</option>
+          <option>FILL IN THE BLANKS</option>
+        </select>
+        <label>Question</label>
+        <div class="toolbar-top toolbar-row"></div>
+        <div class="toolbar-bottom toolbar-row"></div>
+        <div contenteditable="true" class="editor subEditor"></div>
+        <div class="subDynamic" style="margin-top:8px"></div>
+      `;
+      container.appendChild(box);
+      const subEditor = box.querySelector('.subEditor');
+      subEditor.id = 'sub_' + Math.random().toString(36).slice(2, 8);
+      createMaterialToolbar(box.querySelector('.toolbar-top'), box.querySelector('.toolbar-bottom'), subEditor.id);
+      box.querySelector('.subType').onchange = () => {
+        const t = box.querySelector('.subType').value;
+        const area = box.querySelector('.subDynamic'); area.innerHTML = '';
+        if (t.includes('MCQ')) { area.appendChild(makeOption(0, t.includes('MULTIPLE'))); area.appendChild(makeOption(1, t.includes('MULTIPLE'))); }
+        else if (t === 'TRUE/FALSE') { area.appendChild(makeOption(0, false)); area.appendChild(makeOption(1, false)); }
+        else if (t === 'INTEGER TYPE') { const l = document.createElement('label'); l.innerText = 'Correct Integer'; const inp = document.createElement('input'); inp.type = 'number'; area.appendChild(l); area.appendChild(inp); }
+        else if (t === 'FILL IN THE BLANKS') { const inp = document.createElement('input'); inp.type = 'text'; inp.placeholder = 'comma separated'; area.appendChild(inp); }
+      };
+      box.querySelector('.subType').dispatchEvent(new Event('change'));
+    }
+
+    /* create toolbars for main editors */
+    createMaterialToolbar(document.getElementById('questionToolbarTop'), document.getElementById('questionToolbarBottom'), 'questionEditor');
+    createMaterialToolbar(document.getElementById('answerToolbarTop'), document.getElementById('answerToolbarBottom'), 'answerEditor');
+    createMaterialToolbar(document.getElementById('hintToolbarTop'), document.getElementById('hintToolbarBottom'), 'hintEditor');
+    createMaterialToolbar(document.getElementById('paraToolbarTop'), document.getElementById('paraToolbarBottom'), 'paragraphEditor');
+
+    /* attachers */
+    setInterval(attachOptionEditorListeners, 700);
+    setInterval(attachTableEvents, 900);
+
+    /* toggles for answer/hint */
+    document.getElementById('toggleAnswer').addEventListener('click', () => { const b = document.getElementById('answerBlock'); b.style.display = b.style.display === 'block' ? 'none' : 'block'; });
+    document.getElementById('toggleHint').addEventListener('click', () => { const b = document.getElementById('hintBlock'); b.style.display = b.style.display === 'block' ? 'none' : 'block'; });
+    
+
+    /* action buttons */
+    document.getElementById('saveBtn').addEventListener('click', () => { const data = collectData(); console.log('SAVE', data); alert('Saved — check console.'); });
+    document.getElementById('saveNextBtn').addEventListener('click', () => { const data = collectData(); console.log('SAVE_NEXT', data); alert('Saved & Next — check console.'); });
+    document.getElementById('previewBtn').addEventListener('click', () => {
+      const data = collectData();
+      const w = window.open('', '_blank', 'width=900,height=700,scrollbars=1');
+      w.document.write(`<h3>Preview</h3><div><strong>Type:</strong> ${escapeHtml(data.type)}</div>
+      <div style="margin-top:8px"><strong>Question:</strong><div style="padding:10px;background:#fff;border-radius:8px;margin-top:6px">${data.question}</div></div>
+      <div style="margin-top:8px"><strong>Answer:</strong><div style="padding:10px;background:#fff;border-radius:8px;margin-top:6px">${data.answer || ''}</div></div>`);
+      if (window.MathJax) w.MathJax = window.MathJax;
+    });
+
+    function collectData() {
+      const type = (document.getElementById('qType') || { value: '' }).value;
+      const data = {
+        breadcrumb: document.getElementById('breadcrumb').value,
+        status: document.getElementById('status').value || 'Unapproved',
+        marks: document.getElementById('marks').value || '1',
+        type,
+        question: document.getElementById('questionEditor').innerHTML.trim(),
+        answer: document.getElementById('answerEditor').innerHTML.trim(),
+        hint: document.getElementById('hintEditor').innerHTML.trim(),
+        extra: {
+          difficulty: (document.getElementById("difficulty") || {}).value || "L1",
+          createdBy: (document.getElementById("createdBy") || {}).value || "",
+          searchKey: (document.getElementById("searchKey") || {}).value || ""
+        }
+      };
+      const formEditor = document.getElementById('formEditor');
+      if (formEditor.dataset.paragraph) data.extra.paragraph = formEditor.dataset.paragraph;
+
+      if (type.includes('MCQ') || type === 'TRUE/FALSE' || type === 'PRACTICAL SKILLS MCQ') {
+        const opts = []; document.querySelectorAll('.options .option').forEach((opt, idx) => {
+          const ed = opt.querySelector('.opt-editor');
+          opts.push({
+            index: idx,
+            html: ed ? ed.innerHTML.trim() : '',
+            correct: (opt.querySelector('input[type="radio"],input[type="checkbox"]') || {}).checked || false
+          });
+        });
+        data.extra.options = opts;
+      } else if (type === 'FILL IN THE BLANKS') {
+        data.extra.answers = (document.getElementById('fillAnswers') || {}).value || '';
+      } else if (type === 'COMPREHENSION') {
+        data.extra.passage = (document.getElementById('passageEditor') || {}).innerHTML || '';
+        const subs = [];
+        document.querySelectorAll('#subquestions .sub-block').forEach(sb => {
+          const st = sb.querySelector('.subType').value;
+          const q = sb.querySelector('.subEditor').innerHTML;
+          const sd = { type: st, question: q };
+          const opts = []; sb.querySelectorAll('.subDynamic .option').forEach(o => opts.push({ html: o.querySelector('.opt-editor').innerHTML }));
+          if (opts.length) sd.options = opts; subs.push(sd);
+        });
+        data.extra.subquestions = subs;
+      } else if (type === 'INTEGER TYPE') {
+        data.extra.answer = (document.getElementById('intAnswer') || {}).value || '';
+      } else if (type === 'MATCH THE PAIRS') {
+        const pairs = []; document.querySelectorAll('.pair-row').forEach(r => {
+          const left = r.querySelectorAll('input[type="text"]')[0];
+          const right = r.querySelectorAll('input[type="text"]')[1];
+          if (left && right) pairs.push({ left: left.value, right: right.value });
+        });
+        data.extra.pairs = pairs;
+      }
+      return data;
+    }
+
+    document.addEventListener('input', e => {
+      if (e.target && e.target.closest && e.target.closest('.editor')) {
+        if (window.MathJax) MathJax.typesetPromise([e.target]).catch(() => { });
+      }
+    });
+
+    // initial
+    renderParagraphList("");
+    attachOptionEditorListeners();
+    attachTableEvents();
+
+    /* ---------------- STATUS ICON SELECTION ---------------- */
+    const statusPills = document.querySelectorAll(".status-pill");
+    const statusHidden = document.getElementById("status"); // existing hidden status
+    // set initial hidden status value
+    if (statusHidden) statusHidden.value = document.querySelector('.status-pill.active') ? document.querySelector('.status-pill.active').dataset.status : 'Unapproved';
+    statusPills.forEach(pill => {
+      pill.addEventListener("click", () => {
+        // remove previous active
+        statusPills.forEach(p => p.classList.remove("active"));
+        // activate clicked
+        pill.classList.add("active");
+        // update real field
+        if (statusHidden) statusHidden.value = pill.dataset.status;
+      });
+    });
+
+    /* ---------------- Difficulty default ---------------- */
+    const difficultyEl = document.getElementById("difficulty");
+    if (difficultyEl) difficultyEl.value = "L1";
+
+
+    // --- TAB RESET LOGIC ADDED ---
+    function enablePathClick() {
+      document.querySelectorAll("#path span").forEach((tab, index) => {
+        tab.style.cursor = "pointer";
+        tab.onclick = () => {
+          if (index > step) return;
+          if (index === step) return;
+          for (let i = index; i < keys.length; i++) delete selections[keys[i]];
+          step = index;
+          mainSelect.style.display = "block";
+          loadOptions();
+          renderPath();
+        };
+      });
+    }
+
+
+    (function createCompactQuestionToolbar() {
+      const topEl = document.getElementById('questionToolbarTop');
+      const bottomEl = document.getElementById('questionToolbarBottom');
+      if (!topEl || !bottomEl) return;
+
+      // Clear previously created material toolbar (we already called createMaterialToolbar earlier).
+      topEl.innerHTML = '';
+      bottomEl.innerHTML = '';
+
+      // Top compact toolbar row container
+      const compactTop = document.createElement('div');
+      compactTop.className = 'compact-toolbar';
+      topEl.appendChild(compactTop);
+
+      // 1) Hint button -> opens a small panel with separate font + size selects
+      const hintBtn = document.createElement('button');
+      hintBtn.className = 'toolbar-hint-btn';
+      hintBtn.type = 'button';
+      hintBtn.innerHTML = `<span style="display:inline-flex;align-items:center;gap:8px;"><i class="fa-solid fa-font"></i><span class="small-icon-txt"> Choose Font &  Font size</span></span>`;
+      compactTop.appendChild(hintBtn);
+
+      // compact panel (hidden) holds the real selectors
+      const compactPanel = document.createElement('div');
+      compactPanel.className = 'compact-panel';
+      compactPanel.innerHTML = `
+        <div style="font-weight:600;margin-bottom:6px;color:#1f3c88">Pick font & size</div>
+        <div class="row" style="margin-bottom:8px">
+          <select id="compactFontSelect">
+            <option value="Inter">Inter</option>
+            <option value="Arial">Arial</option>
+            <option value="Georgia">Georgia</option>
+            <option value="Times New Roman">Times New Roman</option>
+            <option value="Courier New">Courier New</option>
+            <option value="Tahoma">Tahom
+              a</option>
+          </select>
+          <select id="compactSizeSelect">
+            <option value="1">12px</option>
+            <option value="2">14px</option>
+            <option value="3">16px</option>
+            <option value="4">18px</option>
+            <option value="5">20px</option>
+            <option value="6">24px</option>
+          </select>
+        </div>
+        <div style="display:flex;gap:8px;justify-content:flex-end">
+          <button id="compactApplyBtn" class="btn small inline primary" style="padding:6px 8px">Apply</button>
+          <button id="compactCloseBtn" class="btn small inline" style="padding:6px 8px">Close</button>
+        </div>
+      `;
+      document.body.appendChild(compactPanel);
+
+      // show/hide the panel
+      hintBtn.addEventListener('click', (e) => {
+        const rect = hintBtn.getBoundingClientRect();
+        compactPanel.style.left = `${rect.left + window.scrollX}px`;
+        compactPanel.style.top = `${rect.bottom + window.scrollY + 8}px`;
+        compactPanel.style.display = compactPanel.style.display === 'block' ? 'none' : 'block';
+      });
+      document.getElementById('compactCloseBtn').addEventListener('click', () => compactPanel.style.display = 'none');
+
+      // apply fonts/sizes to selection in questionEditor
+      document.getElementById('compactApplyBtn').addEventListener('click', () => {
+        const font = document.getElementById('compactFontSelect').value;
+        const size = document.getElementById('compactSizeSelect').value;
+        document.execCommand('fontName', false, font);
+        document.execCommand('fontSize', false, size);
+        compactPanel.style.display = 'none';
+        document.getElementById('questionEditor').focus();
+      });
+
+      // clicking outside closes the panel
+      document.addEventListener('click', (e) => {
+        if (!compactPanel.contains(e.target) && !hintBtn.contains(e.target)) compactPanel.style.display = 'none';
+      });
+
+      // Bottom compact toolbar — main formatting options and media buttons
+      const compactBottom = document.createElement('div');
+      compactBottom.className = 'compact-toolbar';
+      bottomEl.appendChild(compactBottom);
+
+      // formatting shortcuts
+      const fmts = [
+        { cmd: 'bold', icon: '<i class="fa-solid fa-bold"></i>' },
+        { cmd: 'italic', icon: '<i class="fa-solid fa-italic"></i>' },
+        { cmd: 'underline', icon: '<i class="fa-solid fa-underline"></i>' },
+        { cmd: 'strikeThrough', icon: '<i class="fa-solid fa-strikethrough"></i>' },
+        { cmd: 'insertUnorderedList', icon: '<i class="fa-solid fa-list-ul"></i>' },
+        { cmd: 'insertOrderedList', icon: '<i class="fa-solid fa-list-ol"></i>' },
+        { cmd: 'justifyLeft', icon: '<i class="fa-solid fa-align-left"></i>' },
+        { cmd: 'justifyCenter', icon: '<i class="fa-solid fa-align-center"></i>' },
+        { cmd: 'justifyRight', icon: '<i class="fa-solid fa-align-right"></i>' }
+      ];
+      fmts.forEach(it => {
+        const b = document.createElement('button'); b.className = 'media-btn'; b.type = 'button';
+        b.innerHTML = it.icon;
+        b.title = it.cmd;
+        b.onclick = (e) => { e.preventDefault(); document.execCommand(it.cmd, false, null); document.getElementById('questionEditor').focus(); };
+        compactBottom.appendChild(b);
+      });
+
+      // color & highlight
+      const colorInp = document.createElement('input'); colorInp.type = 'color'; colorInp.title = 'Text color'; colorInp.style.width = '36px'; colorInp.style.height = '36px'; colorInp.style.borderRadius = '8px';
+      colorInp.oninput = () => { document.execCommand('foreColor', false, colorInp.value); document.getElementById('questionEditor').focus(); };
+      compactBottom.appendChild(colorInp);
+      const highInp = document.createElement('input'); highInp.type = 'color'; highInp.title = 'Highlight'; highInp.style.width = '36px'; highInp.style.height = '36px'; highInp.style.borderRadius = '8px';
+      highInp.oninput = () => { document.execCommand('hiliteColor', false, highInp.value); document.getElementById('questionEditor').focus(); };
+      compactBottom.appendChild(highInp);
+
+      // separator visual
+      const sep = document.createElement('div'); sep.style.width = '1px'; sep.style.height = '36px'; sep.style.background = 'rgba(10,30,80,0.04)'; sep.style.margin = '0 6px'; compactBottom.appendChild(sep);
+
+      // 3 media buttons: (1) combined image/video insert option, (2) audio insert, (3) delete option
+      // a) combined image/video
+      const comboBtn = document.createElement('button'); comboBtn.className = 'media-btn'; comboBtn.type = 'button';
+      comboBtn.innerHTML = '<i class="fa-solid fa-photo-film"></i>';
+      comboBtn.title = 'Insert image or video';
+      compactBottom.appendChild(comboBtn);
+
+      // mini menu for combined option
+      const miniMenu = document.createElement('div'); miniMenu.className = 'mini-menu';
+      miniMenu.innerHTML = `
+        <button type="button" data-action="uploadImage"><i class="fa-solid fa-image"></i>&nbsp; Upload Image</button>
+        <button type="button" data-action="youtube"><i class="fa-brands fa-youtube"></i>&nbsp; Insert YouTube URL</button>
+      `;
+      document.body.appendChild(miniMenu);
+
+      comboBtn.addEventListener('click', (e) => {
+        const rect = comboBtn.getBoundingClientRect();
+        miniMenu.style.left = `${rect.left + window.scrollX}px`;
+        miniMenu.style.top = `${rect.bottom + window.scrollY + 6}px`;
+        miniMenu.style.display = miniMenu.style.display === 'block' ? 'none' : 'block';
+      });
+      // mini menu actions
+      miniMenu.addEventListener('click', (e) => {
+        const action = e.target.closest('button') && e.target.closest('button').dataset.action;
+        if (!action) return;
+        miniMenu.style.display = 'none';
+        if (action === 'uploadImage') pickImage('questionEditor');
+        if (action === 'youtube') insertVideo('questionEditor');
+      });
+
+      // hide mini menu on outside click
+      document.addEventListener('click', (e) => {
+        if (!miniMenu.contains(e.target) && !comboBtn.contains(e.target)) miniMenu.style.display = 'none';
+      });
+
+      // b) audio insert button
+      const audioBtn = document.createElement('button'); audioBtn.className = 'media-btn'; audioBtn.type = 'button';
+      audioBtn.innerHTML = '<i class="fa-solid fa-volume-high"></i>';
+      audioBtn.title = 'Insert audio';
+      audioBtn.onclick = () => {
+        const aPicker = document.getElementById('audioPicker');
+        aPicker.onchange = (ev) => {
+          const f = ev.target.files[0]; if (!f) return;
+          const r = new FileReader();
+          r.onload = () => {
+            insertHtml('questionEditor', `<audio controls src="${r.result}" style="width:100%;max-width:420px;border-radius:6px;margin:8px 0"></audio>`);
+          };
+          r.readAsDataURL(f);
+        };
+        aPicker.click();
+      };
+      compactBottom.appendChild(audioBtn);
+
+      // c) delete selected media
+      const delBtn = document.createElement('button'); delBtn.className = 'media-btn'; delBtn.type = 'button';
+      delBtn.innerHTML = '<i class="fa-solid fa-trash-can"></i>';
+      delBtn.title = 'Delete selected media';
+      delBtn.onclick = () => { deleteSelectedMedia('questionEditor'); };
+      compactBottom.appendChild(delBtn);
+
+      // also add small math and table buttons to bottom (consistent with other toolbars)
+      const mathBtn = document.createElement('button'); mathBtn.className = 'media-btn'; mathBtn.innerHTML = '∑';
+      mathBtn.title = 'Insert inline math';
+      mathBtn.onclick = () => insertInlineMath('questionEditor');
+      compactBottom.appendChild(mathBtn);
+
+      const tableBtn = document.createElement('button'); tableBtn.className = 'media-btn'; tableBtn.innerHTML = '<i class="fa-solid fa-table"></i>';
+      tableBtn.title = 'Insert table';
+      tableBtn.onclick = () => openTableDialog('questionEditor');
+      compactBottom.appendChild(tableBtn);
+
+      // ensure question editor gets focus after usage
+      compactBottom.querySelectorAll('button, input').forEach(el => el.addEventListener('click', () => {
+        setTimeout(() => document.getElementById('questionEditor').focus(), 60);
+      }));
+
+    })();
+
+
+    function deleteSelectedMedia(editorId) {
+      const editor = document.getElementById(editorId);
+      if (!editor) return;
+      const sel = window.getSelection();
+      if (!sel || !sel.rangeCount) {
+        // fallback: find last media inside editor
+        const imgs = editor.querySelectorAll('img,iframe,audio,video');
+        if (imgs.length) { imgs[imgs.length - 1].remove(); return; }
+        alert('No media selected.');
+        return;
+      }
+      const node = sel.anchorNode;
+      // traverse up to find a media element
+      let cur = node;
+      while (cur && cur !== editor) {
+        if (cur.nodeName === 'IMG' || cur.nodeName === 'IFRAME' || cur.nodeName === 'AUDIO' || cur.nodeName === 'VIDEO') {
+          cur.remove();
+          return;
+        }
+        cur = cur.parentNode;
+      }
+      alert('No media element detected at cursor.');
+    }
+
+
+    const toggleExhibitBtn = document.getElementById("toggleExhibit");
+const exhibitBlock = document.getElementById("exhibitBlock");
+const addExhibitRowBtn = document.getElementById("addExhibitRow");
+const exhibitTableBody = document.getElementById("exhibitTableBody");
+
+// Toggle exhibit container
+toggleExhibitBtn.addEventListener("click", () => {
+  const isOpen = exhibitBlock.style.display === "block";
+
+  exhibitBlock.style.display = isOpen ? "none" : "block";
+
+  // ✅ ADD FIRST ROW ONLY ON FIRST OPEN
+  if (!isOpen && exhibitTableBody.children.length === 0) {
+    exhibitTableBody.appendChild(createExhibitRow());
+  }
+});
+
+
+function createExhibitRow() {
+  const tr = document.createElement("tr");
+
+  tr.innerHTML = `
+    <td style="padding:8px">
+      <input type="text" placeholder="Enter Title For Exhibit">
+    </td>
+
+    <td style="padding:8px">
+      <input type="file"
+        accept="image/*,audio/*,video/*,.pdf,.doc,.docx,.ppt,.pptx"
+      >
+    </td>
+
+    <td style="padding:8px;text-align:center">
+      <span class="delete-exhibit">Delete</span>
+    </td>
+  `;
+
+  tr.querySelector(".delete-exhibit").onclick = () => tr.remove();
+
+  return tr;
+}
+
+// Add new exhibit row
+addExhibitRowBtn.addEventListener("click", () => {
+  exhibitTableBody.appendChild(createExhibitRow());
+});
+
+  </script>
+</body>
+
+</html>
